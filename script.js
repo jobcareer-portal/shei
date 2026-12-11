@@ -148,7 +148,7 @@ function shell(){
   $('#mb').onclick=()=>drawerSet(!$('#drawer').classList.contains('open'));
   $('#drawer').onclick=()=>drawerSet(false);
   $('#ddc').onmouseleave=()=>$('#ddc').classList.remove('shut');$('#ddc').onclick=e=>{if(e.target.closest('.dd-l a'))$('#ddc').classList.add('shut')};
-  $('#sr').onclick=()=>{location.hash='#/shop';setTimeout(()=>$('#q')?.focus(),60)};
+  searchInit();$('#sr').onclick=()=>searchOpen();
   $('#ct').onclick=()=>cartOpen();cartInit();ordBadge();
   syncHeader();
 }
@@ -282,7 +282,28 @@ function cartAdd(id,qty=1,variant=''){
   const b=$('#cbd');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');
   toast(over?`একসাথে সর্বোচ্চ ${MAXQ}টি নেওয়া যায়`:'কার্টে যোগ হয়েছে ✓',true);
 }
-function cartOpen(){$('#toast')?.classList.remove('on');drawCart();$('#cart').classList.add('open');document.body.style.overflow='hidden';$('#crx')?.focus()}
+/* ---- Search panel: slides down from the top (mobile + desktop) and sends the query to the shop page ---- */
+function searchInit(){
+  if($('#sp'))return;
+  const s=document.createElement('div');s.id='sp';
+  s.innerHTML='<div class="sp-box" role="dialog" aria-modal="true" aria-label="খুঁজুন"><form class="sp-f" role="search"><svg class="sp-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="spq" type="search" name="q" placeholder="পণ্য খুঁজুন…" autocomplete="off" enterkeyhint="search" aria-label="পণ্য খুঁজুন" maxlength="80"><button type="button" class="sp-x" aria-label="বন্ধ করুন">×</button></form></div>';
+  document.body.append(s);
+  s.addEventListener('click',e=>{if(e.target===s||e.target.closest('.sp-x'))searchClose()});
+  s.querySelector('.sp-f').onsubmit=e=>{e.preventDefault();const v=$('#spq').value.trim();searchClose(true);location.hash='#/shop'+(v?'?q='+encodeURIComponent(v):'')};
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&s.classList.contains('open'))searchClose()});
+  addEventListener('hashchange',()=>searchClose(true));
+}
+function searchOpen(){
+  const s=$('#sp');if(!s)return;
+  if(s.classList.contains('open'))return searchClose();
+  const i=$('#spq');i.value=$('#q')?.value||'';
+  s.classList.add('open');i.focus({preventScroll:true}); // focus inside the click so mobile keyboards open
+}
+function searchClose(nf){
+  const s=$('#sp');if(!s||!s.classList.contains('open'))return;
+  s.classList.remove('open');$('#spq').blur();if(nf!==true)$('#sr')?.focus({preventScroll:true});
+}
+function cartOpen(){$('#toast')?.classList.remove('on');drawCart();const c=$('#cart');void c.querySelector('aside').offsetWidth;requestAnimationFrame(()=>{c.classList.add('open');$('#crx')?.focus({preventScroll:true})});document.body.style.overflow='hidden'} // aside is rebuilt by drawCart(): let the browser paint its closed (off-screen) state first, otherwise the slide-in transition is skipped
 function cartClose(nf){
   const c=$('#cart');if(!c||!c.classList.contains('open'))return;
   c.classList.remove('open');document.body.style.overflow='';if(!nf)$('#ct')?.focus();
