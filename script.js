@@ -44,7 +44,9 @@ img=(p,i=0)=>p.images?.[i]?`<img src="${esc(p.images[i])}" alt="${esc(p.name)}" 
 price=p=>`<b>${fmt(p.price)} BDT</b>`+(p.mrp>p.price?` <s>${fmt(p.mrp)} BDT</s> <span class="sv">${Math.round(100-p.price/p.mrp*100)}% ছাড়</span>`:''),
 stock=p=>`<div class="st ${p.stock==='in'?'ok':'no'}">${p.stock==='in'?'স্টকে আছে':'স্টক নেই'}</div>`,
 trust=()=>`<div class="tr">${CFG.trust.map(t=>`<div><b>${t[0]}</b>${t[1]}</div>`).join('')}</div>`,
-card=p=>`<article class="c"><a href="#/p/${esc(p.id)}">${img(p)}</a><div class="cb"><a href="#/p/${esc(p.id)}"><h3>${esc(p.name)}</h3></a><p class="mut">${esc(p.summary)}</p><div class="pr">${price(p)}</div>${stock(p)}<div class="ac"><a class="btn o" href="#/p/${esc(p.id)}">বিস্তারিত</a><button class="btn" data-ac="${esc(p.id)}" ${p.stock==='in'?'':'disabled'}>কার্টে যোগ করুন</button></div></div></article>`;
+card=p=>{const ok=p.stock==='in',sv=p.mrp>p.price?p.mrp-p.price:0,u=`#/p/${esc(p.id)}`,
+  cart='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>';
+  return `<article class="c pc${ok?'':' pc-out'}"><a class="pc-im" href="${u}" aria-label="${esc(p.name)}">${img(p)}${p.best?'<span class="pc-best">Best Selling</span>':''}${sv?`<span class="pc-dc${p.best?' lo':''}"><b>${fmt(sv)}<small>tk</small></b><i>DISCOUNT</i></span>`:''}${ok?'':'<span class="pc-oos">স্টক নেই</span>'}</a><div class="pc-b"><a class="pc-t" href="${u}"><h3>${esc(p.name)}</h3></a><div class="pc-pr"><b>৳${fmt(p.price)}</b>${sv?`<s>৳${fmt(p.mrp)}</s>`:''}</div>${sv?`<span class="pc-sv">Save ৳${fmt(sv)}</span>`:''}<button type="button" class="pc-btn" data-ac="${esc(p.id)}" ${ok?'':'disabled'}>${cart}<span>কার্টে যোগ করুন</span></button></div></article>`};
 
 /* ---- navbar scroll blur ---- */
 function syncHeader(){
