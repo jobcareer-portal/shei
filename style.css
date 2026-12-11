@@ -301,3 +301,17 @@ body.od #app{padding-top:0}
 .pc-btn:focus-visible{outline:2px solid #000;outline-offset:2px}
 .pc-btn:disabled{color:#9a9a9a;border-color:#d0d0d0;cursor:not-allowed}
 @media(max-width:380px){.pc-t h3{font-size:14px}.pc-pr b{font-size:16px}.pc-btn{font-size:13px;gap:5px}
+
+/* ===== Search panel (slides down smoothly) ===== */
+#sp{position:fixed;inset:0;z-index:45;display:block;visibility:hidden;pointer-events:none;background:rgba(0,0,0,0);transition:background var(--t-fade) ease,visibility 0s linear var(--t-open)}
+#sp.open{visibility:visible;pointer-events:auto;background:rgba(0,0,0,.4);transition:background var(--t-fade) ease,visibility 0s}
+.sp-box{width:100%;max-width:720px;margin:0 auto;background:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 16px;border-radius:0 0 16px 16px;box-shadow:0 12px 40px rgba(15,27,45,.2);transform:translateY(-110%);transition:transform var(--t-open) var(--ease);will-change:transform}
+#sp.open .sp-box{transform:none}
+.sp-f{position:relative;display:flex;align-items:center}
+.sp-i{position:absolute;left:14px;color:var(--mut);pointer-events:none}
+.sp-f input{height:46px;padding:0 44px 0 42px;font-size:16px;border-radius:999px;border:1px solid #c5c9c0;background:#f7f8f6;-webkit-appearance:none;appearance:none}
+.sp-f input::-webkit-search-cancel-button{display:none}
+.sp-f input:focus{background:#fff}
+.sp-x{position:absolute;right:6px;width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+@media(hover:hover){.sp-x:hover{background:#eceeea}}
+@media(prefers-reduced-motion:reduce){#sp,.sp-box{transition:none!important}}
