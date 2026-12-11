@@ -1,7 +1,7 @@
 /* ===== SITE CONFIG — edit here ===== */
 const CFG={
   brand:{name:'SHEI',mono:'S',logo:'logo.png?v=2',anim:'logo-anim.webp?v=2',still:'logo-static.png?v=1',animMs:1882,pauseMs:4000}, // Put logo.png in your site root (or use 'images/logo.png')
-  wa:'8801XXXXXXXXX',
+  wa:'8801706314028',
   ship:{in:70,out:110},
   cats:['Light','Gadgets','Fashion'], // suggested categories in the admin product form (anything else typed there also works)
   // Hero slider photos (3). Upload to images/ with these lowercase names.
@@ -16,7 +16,7 @@ const CFG={
     about:'Your trusted online store for quality lights, gadgets and fashion. Cash on delivery, 15-day replacement guarantee and fast delivery across Bangladesh.',
     contact:{address:'Street, City, State, Country',email:'hello@example.com',phone:'+000-000-0000'},
     resources:[['Business Resources','#/'],['Press Release','#/'],['Partners','#/'],['Events','#/'],['Affiliate Program','#/']],
-    links:[['About Us','#/'],['Services','#/'],['Portfolio','#/'],['Team','#/'],['Testimonials','#/'],['Contact Us','https://wa.me/8801XXXXXXXXX']],
+    links:[['About Us','#/'],['Services','#/'],['Portfolio','#/'],['Team','#/'],['Testimonials','#/'],['Contact Us','https://wa.me/8801706314028']],
     social:{fb:'https://facebook.com/',x:'https://x.com/',in:'https://linkedin.com/',ig:'https://instagram.com/'}
   },
   trust:[
@@ -46,7 +46,7 @@ stock=p=>`<div class="st ${p.stock==='in'?'ok':'no'}">${p.stock==='in'?'স্�
 trust=()=>`<div class="tr">${CFG.trust.map(t=>`<div><b>${t[0]}</b>${t[1]}</div>`).join('')}</div>`,
 card=p=>{const ok=p.stock==='in',sv=p.mrp>p.price?p.mrp-p.price:0,u=`#/p/${esc(p.id)}`,
   cart='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>';
-  return `<article class="c pc${ok?'':' pc-out'}"><a class="pc-im" href="${u}" aria-label="${esc(p.name)}">${img(p)}${p.best?'<span class="pc-best">Best Selling</span>':''}${sv?`<span class="pc-dc${p.best?' lo':''}"><b>${fmt(sv)}<small>tk</small></b><i>DISCOUNT</i></span>`:''}${ok?'':'<span class="pc-oos">স্টক নেই</span>'}</a><div class="pc-b"><a class="pc-t" href="${u}"><h3>${esc(p.name)}</h3></a><div class="pc-pr"><b>৳${fmt(p.price)}</b>${sv?`<s>৳${fmt(p.mrp)}</s>`:''}</div>${sv?`<span class="pc-sv">Save ৳${fmt(sv)}</span>`:''}<button type="button" class="pc-btn" data-ac="${esc(p.id)}" ${ok?'':'disabled'}>${cart}<span>কার্টে যোগ করুন</span></button></div></article>`};
+  return `<article class="c pc${ok?'':' pc-out'}"><a class="pc-im" href="${u}" aria-label="${esc(p.name)}">${img(p)}${p.best?'<span class="pc-best">Best Selling</span>':''}${ok?'':'<span class="pc-oos">স্টক নেই</span>'}</a><div class="pc-b"><a class="pc-t" href="${u}"><h3>${esc(p.name)}</h3></a><div class="pc-pr"><b>৳${fmt(p.price)}</b>${sv?`<s>৳${fmt(p.mrp)}</s>`:''}</div>${sv?`<span class="pc-sv">Save ৳${fmt(sv)}</span>`:''}<button type="button" class="pc-btn" data-ac="${esc(p.id)}" ${ok?'':'disabled'}>${cart}<span>কার্টে যোগ করুন</span></button></div></article>`};
 
 /* ---- navbar scroll blur ---- */
 function syncHeader(){
@@ -112,7 +112,7 @@ function footer(){
     ig:sv('<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2"/>')
   },
   lk=([t,h])=>`<li><a href="${esc(h)}"${/^https?:/.test(h)?' target="_blank" rel="noopener"':''}>${esc(t)}</a></li>`,
-  recent=vis().slice(-4).reverse(),
+  recent=vis().slice(0,4),
   soc=[['Facebook','fb'],['X','x'],['LinkedIn','in'],['Instagram','ig']];
   $('#ft').innerHTML=`<div class="fxw fx-top"><div class="fx-c">
     <div class="fx-ci"><span class="fx-i">${ic.pin}</span><div><b>Visit Us</b><span>${esc(C.address)}</span></div></div>
@@ -508,7 +508,7 @@ function pform(p){
     Object.assign(o,{name:g('name'),cat:catName(g('cat'),p),price:+g('price'),mrp:+g('mrp')||0,stock:g('stock'),summary:g('summary'),visible:!!f.get('visible'),featured:!!f.get('featured'),
       variants:g('variants').split(',').map(x=>x.trim()).filter(Boolean),points:pairs(f.get('points'),'|').filter(x=>x[1]),specs:pairs(f.get('specs'),':'),faqs:pairs(f.get('faqs'),'|').filter(x=>x[1]),images:L(f.get('images'))});
     if(!o.id)o.id=g('name').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'p'+Date.now().toString(36);
-    if(nw){while(P.some(x=>x.id===o.id))o.id+='-'+Math.floor(Math.random()*99);P.push(o)}else P[P.indexOf(p)]=o;
+    if(nw){while(P.some(x=>x.id===o.id))o.id+='-'+Math.floor(Math.random()*99);P.unshift(o)}else P[P.indexOf(p)]=o;
     if(o.featured)P.forEach(x=>{if(x!==o)x.featured=false});
     P.forEach(x=>{if(x.cat)x.cat=catName(x.cat)}); // unify spelling/case of the same category across all products
     save();d.close();aProducts()};
