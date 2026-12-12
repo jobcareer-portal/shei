@@ -141,7 +141,7 @@ function shell(){
   document.title=B.name;
   const ic=document.createElement('link');ic.rel='icon';ic.href='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#000"/><text x="16" y="21" font-size="14" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${esc(B.mono)}</text></svg>`);document.head.append(ic);
   const links=`<a href="#/" data-n="home">হোম</a><a href="#/shop" data-n="shop">শপ</a><a href="#/orders" data-n="orders" class="nvo" hidden>আপনার অর্ডার</a>`;
-  $('#hd').innerHTML=`<div class="w"><a class="brand" href="#/">${logoA()}</a><nav class="d">${links}<div class="dd" id="ddc"></div></nav><button class="ib" id="sr" aria-label="খুঁজুন">⌕</button><button class="ib" id="ct" aria-label="কার্ট"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="cr-b" id="cbd" hidden>0</span></button><button class="ib m" id="mb" aria-expanded="false" aria-label="মেনু"><span class=\"hb\" aria-hidden=\"true\"><i></i><i></i><i></i></span></button></div>`;
+  $('#hd').innerHTML=`<div class="w"><a class="brand" href="#/">${logoA()}</a><nav class="d">${links}<div class="dd" id="ddc"></div></nav><button class="ib" id="sr" aria-label="খুঁজুন" aria-controls="sp" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><button class="ib" id="ct" aria-label="কার্ট"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span class="cr-b" id="cbd" hidden>0</span></button><button class="ib m" id="mb" aria-expanded="false" aria-label="মেনু"><span class=\"hb\" aria-hidden=\"true\"><i></i><i></i><i></i></span></button></div>`;
   logoLoop();
   $('#drawer').innerHTML=`<div><a class="brand" href="#/">${logo()}</a>${links}<nav id="dcat"></nav><a href="https://wa.me/${CFG.wa}" target="_blank" rel="noopener">WhatsApp</a></div>`;
   footer();
@@ -190,7 +190,7 @@ function home(){
 function shop(qs){
   const cs=catsOf(vis());let c=catPick(cs,qs.get('c')),q=qs.get('q')||'';
   app(`<h2>সব পণ্য</h2><input id="q" type="search" placeholder="পণ্য খুঁজুন…" value="${esc(q)}"><div class="chips">${catChips(cs,c)}</div><div id="gl" class="g"></div>`);
-  const draw=()=>{$('#gl').innerHTML=vis().filter(p=>(!c||ck(p.cat)===c)&&(p.name+p.summary+(p.cat||'')).toLowerCase().includes(q.toLowerCase())).map(card).join('')||'<p class="mut">কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন।</p>'};
+  const draw=()=>{const b=vis().filter(p=>!c||ck(p.cat)===c);$('#gl').innerHTML=(cl(q)?sFind(q,b):b).map(card).join('')||'<p class="mut">কিছু পাওয়া যায়নি। অন্য শব্দে খুঁজুন।</p>'};
   draw();$('#q').oninput=e=>{q=e.target.value;draw()};
   $$('.chip').forEach(b=>b.onclick=()=>{c=b.dataset.c;$$('.chip').forEach(x=>x.classList.toggle('on',x===b));draw();navCats(c);history.replaceState(null,'','#/shop'+(c?'?c='+encodeURIComponent(c):''))});
 }
@@ -282,26 +282,71 @@ function cartAdd(id,qty=1,variant=''){
   const b=$('#cbd');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');
   toast(over?`একসাথে সর্বোচ্চ ${MAXQ}টি নেওয়া যায়`:'কার্টে যোগ হয়েছে ✓',true);
 }
-/* ---- Search panel: slides down from the top (mobile + desktop) and sends the query to the shop page ---- */
+/* ---- Search: one matcher shared by the header panel and the shop page. Case-insensitive, Bangla + English,
+   Bangla digits = English digits, ignores zero-width joiners. Checks title > category/tags/keywords/variants > description/specs. ---- */
+const SQ=s=>cl(s).toLowerCase().replace(/[\u200c\u200d]/g,'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),
+sTxt=v=>Array.isArray(v)?v.map(sTxt).join(' '):String(v??'');
+function sFind(q,list){
+  const w=SQ(q).split(' ').filter(Boolean);if(!w.length)return[];
+  return list.map(p=>{
+    const a=SQ(p.name),b=SQ(sTxt([p.cat,p.tags,p.keywords,p.variants])),c=SQ(sTxt([p.summary,p.specs,p.points]));let s=0;
+    for(const x of w){const k=a.includes(x)?(a.startsWith(x)||a.includes(' '+x)?5:3):b.includes(x)?2:c.includes(x)?1:0;if(!k)return null;s+=k} // every typed word must match somewhere
+    return{p,s:s+(a.includes(w.join(' '))?4:0)};
+  }).filter(Boolean).sort((x,y)=>y.s-x.s||(y.p.stock==='in')-(x.p.stock==='in')).map(x=>x.p);
+}
+/* ---- Search panel: fixed overlay that slides down from the top (above the header). Live results while typing.
+   Its look lives in style.css under "Search panel"; the element is created here once and kept in <body>. ---- */
+const SP_X='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function searchInit(){
   if($('#sp'))return;
   const s=document.createElement('div');s.id='sp';
-  s.innerHTML='<div class="sp-box" role="dialog" aria-modal="true" aria-label="খুঁজুন"><form class="sp-f" role="search"><svg class="sp-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="spq" type="search" name="q" placeholder="পণ্য খুঁজুন…" autocomplete="off" enterkeyhint="search" aria-label="পণ্য খুঁজুন" maxlength="80"><button type="button" class="sp-x" aria-label="বন্ধ করুন">×</button></form></div>';
+  s.innerHTML=`<div class="sp-box" role="dialog" aria-modal="true" aria-label="খুঁজুন"><form class="sp-f" role="search"><div class="sp-in"><svg class="sp-i" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="spq" type="search" name="q" placeholder="পণ্য খুঁজুন…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="পণ্য খুঁজুন" maxlength="80"><button type="button" class="sp-c" aria-label="লেখা মুছুন" hidden>${SP_X}</button></div><button type="button" class="sp-x" aria-label="বন্ধ করুন">${SP_X}</button></form><div class="sp-r" id="spr" aria-live="polite"></div></div>`;
   document.body.append(s);
-  s.addEventListener('click',e=>{if(e.target===s||e.target.closest('.sp-x'))searchClose()});
-  s.querySelector('.sp-f').onsubmit=e=>{e.preventDefault();const v=$('#spq').value.trim();searchClose(true);location.hash='#/shop'+(v?'?q='+encodeURIComponent(v):'')};
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&s.classList.contains('open'))searchClose()});
+  const q=$('#spq');
+  q.addEventListener('input',searchRender);
+  s.addEventListener('click',e=>{
+    if(e.target===s||e.target.closest('.sp-x'))return searchClose();                                     // backdrop or ×
+    if(e.target.closest('.sp-c')){q.value='';searchRender();q.focus({preventScroll:true});return}         // clear text, keep typing
+    if(e.target.closest('a'))searchClose(true);                                                          // result / category link: panel closes, navigation continues
+  });
+  s.querySelector('.sp-c').addEventListener('mousedown',e=>e.preventDefault());                          // keeps the mobile keyboard open when clearing
+  s.querySelector('.sp-f').onsubmit=e=>{e.preventDefault();const v=cl(q.value);searchClose(true);location.hash='#/shop'+(v?'?q='+encodeURIComponent(v):'')};
+  addEventListener('keydown',e=>{
+    if(!s.classList.contains('open'))return;
+    if(e.key==='Escape')return searchClose();
+    if(e.key==='Tab'){const f=$$('#sp input,#sp button:not([hidden]),#sp a[href]'),a=f[0],z=f[f.length-1],d=document.activeElement; // keep Tab inside the open panel
+      if(e.shiftKey&&d===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&d===z){e.preventDefault();a.focus()}}
+  });
   addEventListener('hashchange',()=>searchClose(true));
+  // Fit the panel to the VISIBLE area, so results are never hidden behind the phone keyboard
+  const vv=window.visualViewport,fit=()=>{if(!vv)return;s.style.setProperty('--sp-y',vv.offsetTop+'px');s.style.setProperty('--sp-h',vv.height+'px')};
+  vv?.addEventListener('resize',fit);vv?.addEventListener('scroll',fit);s._fit=fit;
+}
+function searchRender(){
+  const r=$('#spr'),raw=$('#spq').value,q=cl(raw),L=vis(),cs=catsOf(L);
+  $('#sp .sp-c').hidden=!raw;
+  const cats=t=>cs.length?`<div class="sp-sg"><span class="sp-h">${t}</span><div class="sp-ch">${cs.map(x=>`<a class="sp-chip" href="#/shop?c=${encodeURIComponent(x.k)}">${esc(x.l)}</a>`).join('')}</div></div>`:'';
+  let h='';
+  if(!q)h=cats('জনপ্রিয় ক্যাটাগরি');
+  else{
+    const m=sFind(q,L),N=8;
+    h=m.length
+      ?`<ul class="sp-l">${m.slice(0,N).map(p=>`<li><a class="sp-it${p.stock==='in'?'':' o'}" href="#/p/${esc(p.id)}"><span class="sp-th">${img(p)}</span><span class="sp-tx"><span class="sp-n">${esc(p.name)}</span><span class="sp-p"><b>৳${fmt(p.price)}</b>${p.mrp>p.price?`<s>৳${fmt(p.mrp)}</s>`:''}${p.stock==='in'?'':'<em>স্টক নেই</em>'}</span></span></a></li>`).join('')}</ul>${m.length>N?`<a class="sp-all" href="#/shop?q=${encodeURIComponent(q)}">সব ${m.length}টি ফলাফল দেখুন →</a>`:''}`
+      :`<div class="sp-no"><b>“${esc(q)}” — কোনো পণ্য পাওয়া যায়নি</b><p>বানান যাচাই করুন বা অন্য শব্দে খুঁজুন (বাংলা বা English)।</p></div>${cats('এই ক্যাটাগরিগুলো দেখুন')}<a class="sp-all" href="#/shop">সব পণ্য দেখুন →</a>`;
+  }
+  if(r._h!==h){r._h=h;r.innerHTML=h;r.scrollTop=0} // skip identical re-renders (no image flicker)
 }
 function searchOpen(){
   const s=$('#sp');if(!s)return;
   if(s.classList.contains('open'))return searchClose();
-  const i=$('#spq');i.value=$('#q')?.value||'';
-  s.classList.add('open');i.focus({preventScroll:true}); // focus inside the click so mobile keyboards open
+  const i=$('#spq');i.value=$('#q')?.value||'';s._fit();searchRender();
+  s.classList.add('open');document.body.classList.add('sp-lock');$('#sr')?.setAttribute('aria-expanded','true');
+  i.focus({preventScroll:true}); // focus inside the click so mobile keyboards open
 }
 function searchClose(nf){
   const s=$('#sp');if(!s||!s.classList.contains('open'))return;
-  s.classList.remove('open');$('#spq').blur();if(nf!==true)$('#sr')?.focus({preventScroll:true});
+  s.classList.remove('open');document.body.classList.remove('sp-lock');$('#sr')?.setAttribute('aria-expanded','false');
+  $('#spq').blur();if(nf!==true)$('#sr')?.focus({preventScroll:true});
 }
 function cartOpen(){$('#toast')?.classList.remove('on');drawCart();const c=$('#cart');void c.querySelector('aside').offsetWidth;requestAnimationFrame(()=>{c.classList.add('open');$('#crx')?.focus({preventScroll:true})});document.body.style.overflow='hidden'} // aside is rebuilt by drawCart(): let the browser paint its closed (off-screen) state first, otherwise the slide-in transition is skipped
 function cartClose(nf){
